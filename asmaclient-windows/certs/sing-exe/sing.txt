@@ -1,0 +1,26 @@
+URL:
+https://blog.pavelsklenar.com/how-to-create-pkcs-12-for-your-application/
+Command:
+Create your own self-signed SSL certificate
+openssl req -x509 -newkey rsa:4096 -keyout myPrivateKey.pem -out myCertificate.crt -days 3650 -nodes
+openssl pkcs12 -export -out keyStore.p12 -inkey myPrivateKey.pem -in myCertificate.crt
+
+Create a certificate using the Certificate Signing Request
+openssl req -new -newkey rsa:4096 -out request.csr -keyout myPrivateKey.pem -nodes
+openssl req -new -key myPrivateKey.pem -out request.csr
+openssl pkcs12 -export -out keyStore.p12 -inkey privateKey.pem -in certificate.crt -certfile CA.crt
+
+URL:
+https://blog.synapp.nz/2017/06/16/code-signing-a-windows-application-on-linux-on-windows/
+https://github.com/mtrojnar/osslsigncode
+
+Install
+sudo apt-get update && sudo apt-get install build-essential autoconf libtool libssl-dev python3-pkgconfig libcurl4-gnutls-dev
+sudo apt-get install osslsigncode
+
+Command:
+Sing command
+osslsigncode sign -pkcs12 "keyStore.p12" -n "AsmaClient" -i "https://www.barikat.com.tr" -t "http://timestamp.comodoca.com/authenticode" -in "/root/client/asmaclient.exe" -out "/root/client/asmaclient-cer.exe"
+
+##
+osslsigncode sign -pkcs12 "keyStore.p12" -n "AsmaClient" -i "https://www.barikat.com.tr" -t "http://timestamp.comodoca.com/authenticode" -in "/home/argedev/Desktop/AsmaClient/Windows-Client/asmaclient-windows/asmaclient.exe" -out "/home/argedev/Desktop/AsmaClient/Windows-Client/asmaclient-windows/asmaclient-cer.exe"

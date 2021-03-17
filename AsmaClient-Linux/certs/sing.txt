@@ -1,0 +1,12 @@
+Create your own self-signed SSL certificate
+openssl req -x509 -newkey rsa:4096 -keyout myPrivateKey.pem -out myCertificate.crt -days 3650 -nodes
+openssl pkcs12 -export -out keyStore.p12 -inkey myPrivateKey.pem -in myCertificate.crt
+
+Create a certificate using the Certificate Signing Request
+openssl req -new -newkey rsa:4096 -out request.csr -keyout myPrivateKey.pem -nodes
+openssl req -new -key myPrivateKey.pem -out request.csr
+openssl pkcs12 -export -out keyStore.p12 -inkey privateKey.pem -in certificate.crt -certfile CA.crt
+
+
+Sing command
+osslsigncode sign -pkcs12 "keyStore.p12" -n "AsmaClient" -i "https://www.barikat.com.tr" -t "http://timestamp.comodoca.com/authenticode" -in "/root/client/asmaclient.exe" -out "/root/client/asmaclient-cer.exe"

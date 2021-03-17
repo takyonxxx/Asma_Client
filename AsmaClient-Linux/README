@@ -1,0 +1,24 @@
+********************************************************************************
+INSTALL ************************************************************************
+********************************************************************************
+
+install-asmaclient.sh [-h --help] [-i] [-oi] [-oc] [-un]
+
+-i  Kaynak Kod Derle ve AsmaClient Unix Kur.
+-oi Sadece AsmaClient Unix Kur. NOT:AsmaClient Unix Uygulamasinin Olmasi Gerekir.
+-oc Sadece Kaynak Kod Derle.
+-un AsmaClient Unix Kaldir.
+-h, --help  Yardim.
+
+********************************************************************************
+OS SUPPORT LIST ****************************************************************
+********************************************************************************
+
+Ubuntu LTS 16-18-20 x86_64
+
+Debian 10 x86_64
+
+Centos 7 x86_64
+
+RedHat Enterprise Server 7.9 x86_64
+ 
