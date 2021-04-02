@@ -2,7 +2,7 @@
 #define MQTTPUBLISHER_H
 
 #include <QObject>
-#include "helper.h"
+#include "networktools.h"
 #include "mosqmanager.h"
 
 class MqttPublisher : public QThread

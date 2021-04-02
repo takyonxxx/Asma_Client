@@ -3,7 +3,7 @@
 #include <QTimer>
 
 #include <mosquitto.h>
-#include "helper.h"
+#include "networktools.h"
 
 struct QMQTTMessage {
     QString topic;

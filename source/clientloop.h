@@ -32,7 +32,6 @@ private:
     asmaclient &_client;
     QString _id;
     QString _mode;
-    asset m_asset{};
     bool m_stop{false};
 
 protected:

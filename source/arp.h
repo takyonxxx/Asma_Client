@@ -3,7 +3,7 @@
 
 // Send an IPv4 ARP packet via raw socket at the link layer (ethernet frame).
 // Values set for ARP request.
-#include "helper.h"
+#include "networktools.h"
 #include <linux/if_packet.h>
 
 class Arp

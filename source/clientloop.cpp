@@ -26,10 +26,26 @@ void ClientLoop::run()
         if(!_client.authorized)
             continue;
 
-        if(_client.vendor.isEmpty())
+        std::string sVendor;
+        QJsonObject vendor{};
+
+        char username[LOGIN_NAME_MAX];
+        char osinfo[128] = {0};
+        QString device, ip, mac, mask;
+
+        networkTools.getDeviceInfo(device, ip, mac, mask);
+        _client.iface = device;
+
+        if(ip != _client.ifaceIp)
         {
-            std::string sVendor;
-            QJsonObject vendor{};
+            _client.ifaceIp = ip;
+            auto netSegment = networkTools.geNetSegment(_client.ifaceIp, mask) + "/24";
+            _client.netSegment = netSegment;
+        }
+
+        if(mac != _client.ifaceMac)
+        {
+            _client.ifaceMac = mac;
 
             networkTools.getVendor(_client.ifaceMac.toStdString(), sVendor);
             if(!_client.ifaceMac.isEmpty() && !sVendor.empty() && !QString(sVendor.c_str()).contains("errors"))
@@ -39,9 +55,16 @@ void ClientLoop::run()
             }
         }
 
+        _client.hostName = networkTools.getLocalHostName();
+        networkTools.getLoginName(username);
+        _client.loginName = username;
+        networkTools.getOsInfo(osinfo);
+        _client.osInfo = osinfo;
+
         asset _asset{};
         _asset.ip = _client.ifaceIp;
         _asset.mac = _client.ifaceMac;
+        _asset.netSegment = _client.netSegment;
         _asset.hostname = _client.hostName;
         _asset.os = _client.osInfo;
         _asset.category = _client.type;
@@ -62,7 +85,6 @@ void ClientLoop::run()
         {
             if(m_stop)
                 break;
-
             pArray.push_back(port);
             jTcp.insert(port, port);
         }
@@ -74,13 +96,7 @@ void ClientLoop::run()
             _asset.nmap["portseen"] = jTcp;
         }
 
-        if(m_asset == _asset)
-        {
-            return;
-        }
-
-        m_asset = _asset;
-        MqttPublisher::getInstance()->update_asset(_asset);        
+        MqttPublisher::getInstance()->update_asset(_asset);
         QThread::sleep(_client.loopPeriod.toInt());
     }
 }

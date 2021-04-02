@@ -5,7 +5,7 @@ AsmaClient::AsmaClient(QObject *parent, QString &_currentPath)
     : QObject(parent), m_authorized(false), currentPath(_currentPath)
 {
     qRegisterMetaType<asset>("asset");
-    settingsFile = currentPath + "/sensor.ini";
+    settingsFile = currentPath + "/sensor.ini";    
 }
 
 AsmaClient::~AsmaClient()
@@ -16,9 +16,12 @@ AsmaClient::~AsmaClient()
 void AsmaClient::init()
 {
     if (QFile(settingsFile).exists())
+    {
         loadSettings();
+    }
     else
     {
+        qDebug() << "not exists" << settingsFile;
         if( QFile(settingsFile).open( QIODevice::WriteOnly ) )
         {
             _client.hostMqtt = "broker";
@@ -37,6 +40,10 @@ void AsmaClient::init()
     char username[LOGIN_NAME_MAX];
     char osinfo[128] = {0};
     QString device, ip, mac, mask;
+    std::string sVendor;
+    QJsonObject vendor{};
+
+    _client.type = "client";
 
     networkTools.getDeviceInfo(device, ip, mac, mask);
     _client.iface = device;
@@ -44,12 +51,21 @@ void AsmaClient::init()
     _client.ifaceMac = mac;
     auto netSegment = networkTools.geNetSegment(_client.ifaceIp, mask) + "/24";
     _client.netSegment = netSegment;
+
+    networkTools.getVendor(_client.ifaceMac.toStdString(), sVendor);
+    if(!_client.ifaceMac.isEmpty() && !sVendor.empty() && !QString(sVendor.c_str()).contains("errors"))
+    {
+        vendor[_client.ifaceMac] = sVendor.c_str();
+        _client.vendor = (QJsonObject)(vendor);
+    }
+
     _client.hostName = networkTools.getLocalHostName();
     networkTools.getLoginName(username);
     _client.loginName = username;
     networkTools.getOsInfo(osinfo);
     _client.osInfo = osinfo;
-    _client.type = "client";
+    _client.softwares = networkTools.getInstalledSoftware();
+
     if(_client.loopPeriod.toInt() < 60)
         _client.loopPeriod = "60";
 
@@ -58,6 +74,7 @@ void AsmaClient::init()
             + QString("   Interface : ") + _client.iface + "\n"
             + QString("   Ip : ") + _client.ifaceIp + "\n"
             + QString("   Mac : ") + _client.ifaceMac + "\n"
+            + QString("   Vendor : ") + sVendor.c_str() + "\n"
             + QString("   Netsegment : ") + _client.netSegment + "\n"
             + QString("   Username : ") + _client.loginName + "\n"
             + QString("   MqttHost : ") + _client.hostMqtt + "\n"
@@ -66,7 +83,7 @@ void AsmaClient::init()
             + QString("   Cert ca : ") + _client.caFilePath + "\n"
             + QString("   Cert crt : ") + _client.clientCrtFilePath + "\n"
             + QString("   Cert key : ") + _client.clientKeyFilePath + "\n"
-            + QString("   Scan Period : ") + _client.loopPeriod;
+            + QString("   Scan Period : ") + _client.loopPeriod + " secs";
 
 
     Logger::getInstance()->write(content);
@@ -192,8 +209,7 @@ void AsmaClient::receivedMessage(QMQTTMessage msg)
             mqttPublisher->set_initial_assets(assets);
 
     }
-
-    if(msg.topic == QString("sensor_settings"))
+    else if(msg.topic == QString("sensor_settings"))
     {
         for(auto* adapter : adapterList)
         {

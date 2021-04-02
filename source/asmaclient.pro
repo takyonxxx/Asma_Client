@@ -34,7 +34,6 @@ HEADERS += \
     asmaclient.h \
     clientloop.h \
     clientservice.h \
-    helper.h \
     httprequest.h \
     logger.h \
     mosqmanager.h \

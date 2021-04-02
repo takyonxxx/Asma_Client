@@ -93,8 +93,8 @@ void MqttPublisher::publish_asset_source(asset &_asset)
 
     QJsonObject payload{};
 
-    payload["sensor"] = _client.ifaceIp;
-    payload["sensor_network"] = _client.netSegment;
+    payload["sensor"] = _asset.ip;
+    payload["sensor_network"] = _asset.netSegment;
     payload["uid"] = _client.uID;
     payload["mode"] = _asset.adapterMode;
     payload["data"] = data;
@@ -137,18 +137,14 @@ void MqttPublisher::update_asset_source(asset &_asset, double updateTime, bool u
     }
     else if(update)
     {
-        auto diff = currentTime - getUpdateTime(_asset.ip);
-        if(diff >= LastSeenTime)
-        {
-            setUpdateTime(_asset.ip, currentTime);
-            const QString content =
-                    QLatin1String("Update Asset: ")
-                    + QLatin1String("Ip : ") + _asset.ip
-                    + QLatin1String(" Source : ") + _asset.adapterMode
-                    + QLatin1String(" Total : ") + QString::number(asset_sources.size());
+        setUpdateTime(_asset.ip, currentTime);
+        const QString content =
+                QLatin1String("Update Asset: ")
+                + QLatin1String("Ip : ") + _asset.ip
+                + QLatin1String(" Source : ") + _asset.adapterMode
+                + QLatin1String(" Total : ") + QString::number(asset_sources.size());
 
-            Logger::getInstance()->write(content);
-        }
+        Logger::getInstance()->write(content);
     }
 
     publish_asset_source(_asset);
