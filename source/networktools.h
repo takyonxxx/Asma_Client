@@ -301,7 +301,6 @@ public:
 
     bool getVendor(const std::string& mac, std::string& vendor)
     {
-        qDebug() << mac.c_str();
         try
         {
             auto query = "http://api.macvendors.com/" + mac;
