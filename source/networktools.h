@@ -342,17 +342,7 @@ public:
         while(i<len)
         {
             char c=str[i];
-            if(((c>='0')&&(c<='9'))||((c>='A')&&(c<='Z'))||((c>='a')&&(c<='z'))
-                    ||(c=='.')
-                    ||(c==',')
-                    ||(c==';')
-                    ||(c=='/')
-                    ||(c==32)
-                    ||(c=='{')
-                    ||(c=='}')
-                    ||(c=='-')
-                    ||(c==':')
-                    )
+            if (isprint( static_cast<unsigned char>( c ) ))
             {
                 ++i;
             }
@@ -368,8 +358,6 @@ public:
     static QString cleanQString(QString toClean) {
 
         QString toReturn =  RemoveSpecials(changeTrCharacters(toClean));
-
-        //toReturn.remove(QRegExp(QString::fromUtf8("[-`~!@#$%^&*()_â€”+=|:;<>Â«Â»,.?/{}\'\"\\\[\\\]\\\\]")));
         return toReturn;
     }
 

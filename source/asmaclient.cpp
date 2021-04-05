@@ -46,7 +46,7 @@ void AsmaClient::init()
     _client.type = "client";
 
     networkTools.getDeviceInfo(device, ip, mac, mask);
-    _client.iface = device;
+    _client.iface = networkTools.cleanQString(device);
     _client.ifaceIp = ip;
     _client.ifaceMac = mac;
     auto netSegment = networkTools.geNetSegment(_client.ifaceIp, mask) + "/24";
@@ -55,15 +55,15 @@ void AsmaClient::init()
     networkTools.getVendor(_client.ifaceMac.toStdString(), sVendor);
     if(!_client.ifaceMac.isEmpty() && !sVendor.empty() && !QString(sVendor.c_str()).contains("errors"))
     {
-        vendor[_client.ifaceMac] = sVendor.c_str();
+        vendor[_client.ifaceMac] = networkTools.cleanQString(sVendor.c_str());
         _client.vendor = (QJsonObject)(vendor);
     }
 
-    _client.hostName = networkTools.getLocalHostName();
+    _client.hostName = networkTools.cleanQString(networkTools.getLocalHostName());
     networkTools.getLoginName(username);
-    _client.loginName = username;
+    _client.loginName = networkTools.cleanQString(username);
     networkTools.getOsInfo(osinfo);
-    _client.osInfo = osinfo;
+    _client.osInfo = networkTools.cleanQString(osinfo);
     _client.softwares = networkTools.getInstalledSoftware();
 
     if(_client.loopPeriod.toInt() < 60)
