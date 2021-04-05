@@ -240,14 +240,15 @@ public:
         foreach(QNetworkInterface interface, QNetworkInterface::allInterfaces())
         {
             unsigned int flags = interface.flags();
-            bool isLoopback = (bool)(flags & QNetworkInterface::IsLoopBack);
-            bool isP2P = (bool)(flags & QNetworkInterface::IsPointToPoint);
+            bool isUp = (bool)(flags & QNetworkInterface::IsUp);
             bool isRunning = (bool)(flags & QNetworkInterface::IsRunning);
-            if ( !isRunning ) continue;
-            if ( !interface.isValid() || isLoopback || isP2P ) continue;
+            bool isLoopback = (bool)(flags & QNetworkInterface::IsLoopBack);
+            bool isP2P = (bool)(flags & QNetworkInterface::IsPointToPoint);            
+
+            if ( !interface.isValid() || !isUp || !isRunning || isLoopback || isP2P ) continue;
 
             foreach (QNetworkAddressEntry entry, interface.addressEntries())
-            {
+            {                
                 // Ignore local host
                 if ( entry.ip() == QHostAddress::LocalHost ) continue;
 
