@@ -127,8 +127,6 @@ Q_DECLARE_METATYPE(asset)
 5900: vnc
 8080: http-proxy*/
 
-static std::initializer_list<unsigned short> scanPorts = {20,21,22,23,25,53,80,110,111,135,139,143,443,445,623,902,993,995,1723,3306,3389,5040,5700,5900,7680,8080,9000,9001,16992,49664};
-
 static std::string intToHexString(int intValue)
 {
     std::string hexStr;
@@ -401,10 +399,19 @@ public:
         QStringList sw_list = res.split( "name=" );
         for(auto &sw: sw_list )
         {
-            sw = cleanQString(sw);
-            if(!sw.isEmpty() && !softwares.contains(sw) && !sw.startsWith("#"))
-            {                
-                softwares.append(sw);
+            if(!sw.startsWith("#"))
+            {
+                sw.replace("&", "and");
+                sw = cleanQString(sw);
+                if(!sw.isEmpty())
+                {
+                    QRegExp re("[^A-Za-z0-9]");
+                    sw = sw.replace(re, " ");
+                    if(!softwares.contains(sw))
+                    {
+                        softwares.append(sw);
+                    }
+                }
             }
         }
 

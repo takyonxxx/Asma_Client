@@ -180,7 +180,10 @@ QJsonArray CheckSoftwares::GetSoftwares()
         auto sw_name = QString(utf16ToUtf8(iter->DisplayName).c_str());
         auto sw_version = QString(utf16ToUtf8(iter->Version).c_str());
         sw = sw_name + QString(" ") + sw_version;
-        softwares.append(sw);
+        if(!softwares.contains(sw))
+        {
+            softwares.append(sw);
+        }
     }
     return softwares;
 }
